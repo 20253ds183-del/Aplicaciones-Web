@@ -1,0 +1,130 @@
+/* estilos.css - Estilos de la aplicacion de inicio de sesion */
+* {
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    margin: 0;
+    background-color: #f2f2f2;
+    color: #222;
+}
+
+/* Barra superior azul con el nombre y el usuario */
+.barra {
+    background-color: #0b6cff;
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.titulo-barra {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.usuario-barra a {
+    color: #fff;
+}
+
+.usuario-barra a:hover {
+    text-decoration: underline;
+}
+
+/* Foto de perfil en la barra del menu */
+.foto-menu {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: middle;
+    border: 2px solid #fff;
+}
+
+/* Circulo con la inicial cuando aun no hay foto */
+.foto-letra {
+    display: inline-block;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    text-align: center;
+    border-radius: 50%;
+    background-color: #fff;
+    color: #0b6cff;
+    font-weight: bold;
+    vertical-align: middle;
+}
+
+.contenedor {
+    max-width: 700px;
+    margin: 30px auto;
+    background-color: #fff;
+    padding: 25px;
+    border-radius: 8px;
+}
+
+.login {
+    max-width: 420px;
+}
+
+h1 {
+    margin-top: 0;
+}
+
+h2 {
+    color: #0b6cff;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+}
+
+button {
+    margin-top: 18px;
+    padding: 10px 20px;
+    background-color: #0b6cff;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background-color: #0956c9;
+}
+
+.error {
+    color: #c00;
+    font-weight: bold;
+}
+
+.exito {
+    color: #0a7d2c;
+    font-weight: bold;
+}
+
+.ayuda {
+    color: #555;
+    font-size: 14px;
+}
+
+.pie {
+    background-color: #222;
+    color: #fff;
+    text-align: center;
+    padding: 12px;
+}
