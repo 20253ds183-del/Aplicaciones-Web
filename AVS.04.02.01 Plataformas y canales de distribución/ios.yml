@@ -1,0 +1,64 @@
+# Workflow de iOS — LogiRuta
+# Archiva el proyecto de LogiRuta Cliente, exporta el IPA y lo sube a TestFlight.
+# ARCHIVO DE SIMULACIÓN: las apps no están programadas y los secretos no existen.
+# Para usarlo de verdad harían falta el proyecto Xcode y los secretos de la sección 4.4 del reporte.
+#
+# Nota: LogiRuta Conductor en iOS se genera con los mismos pasos, pero con el
+# esquema LogiRutaConductor y el método de exportación de app personalizada,
+# y se distribuye por Apple Business Manager en lugar de TestFlight.
+
+name: iOS — Build y TestFlight
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-testflight:
+    runs-on: macos-latest
+    steps:
+      - name: Bajar el código
+        uses: actions/checkout@v4
+
+      - name: Elegir Xcode 26
+        run: sudo xcode-select -s /Applications/Xcode_26.0.app
+
+      - name: Importar certificado de distribución
+        uses: apple-actions/import-codesign-certs@v3
+        with:
+          p12-file-base64: ${{ secrets.IOS_CERTIFICATES_P12 }}
+          p12-password: ${{ secrets.IOS_CERTIFICATES_P12_PASSWORD }}
+
+      - name: Bajar perfiles de aprovisionamiento
+        uses: apple-actions/download-provisioning-profiles@v1
+        with:
+          bundle-id: mx.logiruta.cliente
+          issuer-id: ${{ secrets.ASC_ISSUER_ID }}
+          api-key-id: ${{ secrets.ASC_KEY_ID }}
+          api-private-key: ${{ secrets.ASC_PRIVATE_KEY }}
+
+      - name: Archivar
+        run: |
+          xcodebuild archive \
+            -scheme LogiRutaCliente -configuration Release \
+            -archivePath $RUNNER_TEMP/LogiRutaCliente.xcarchive \
+            -destination "generic/platform=iOS"
+
+      - name: Exportar IPA
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath $RUNNER_TEMP/LogiRutaCliente.xcarchive \
+            -exportPath $RUNNER_TEMP/export \
+            -exportOptionsPlist ExportOptions.plist
+
+      - name: Subir a TestFlight
+        uses: apple-actions/upload-testflight-build@v1
+        with:
+          app-path: ${{ runner.temp }}/export/LogiRutaCliente.ipa
+          issuer-id: ${{ secrets.ASC_ISSUER_ID }}
+          api-key-id: ${{ secrets.ASC_KEY_ID }}
+          api-private-key: ${{ secrets.ASC_PRIVATE_KEY }}

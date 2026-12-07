@@ -1,0 +1,89 @@
+# Workflow de Android — LogiRuta
+# Compila los AAB de Conductor y Cliente, los firma y los sube a Play Console.
+# ARCHIVO DE SIMULACIÓN: las apps no están programadas y los secretos no existen.
+# Para usarlo de verdad harían falta los proyectos Android y los secretos de la sección 4.4 del reporte.
+
+name: Android — Build y despliegue
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bajar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > upload-keystore.jks
+
+      - name: Compilar los AAB
+        run: ./gradlew :conductor:bundleRelease :cliente:bundleRelease
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Guardar AAB de Conductor
+        uses: actions/upload-artifact@v4
+        with:
+          name: aab-conductor
+          path: conductor/build/outputs/bundle/release/*.aab
+
+      - name: Guardar AAB de Cliente
+        uses: actions/upload-artifact@v4
+        with:
+          name: aab-cliente
+          path: cliente/build/outputs/bundle/release/*.aab
+
+  # LogiRuta Conductor: app interna, va al canal interno de Play Console.
+  deploy-conductor:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bajar AAB de Conductor
+        uses: actions/download-artifact@v4
+        with:
+          name: aab-conductor
+
+      - name: Subir a Play Console (canal interno)
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJson: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: mx.logiruta.conductor
+          releaseFiles: '*.aab'
+          track: internal
+          status: completed
+
+  # LogiRuta Cliente: app pública, se deja en borrador en producción
+  # y una persona del equipo la revisa y la envía a revisión en Play Console.
+  deploy-cliente:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Bajar AAB de Cliente
+        uses: actions/download-artifact@v4
+        with:
+          name: aab-cliente
+
+      - name: Subir a Play Console (producción, borrador)
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJson: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: mx.logiruta.cliente
+          releaseFiles: '*.aab'
+          track: production
+          status: draft
